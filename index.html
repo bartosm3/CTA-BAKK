@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BAKK — Oddzwonimy do Ciebie</title>
+  <meta name="description" content="Zostaw numer telefonu — oddzwonimy w dogodnym terminie." />
+
+  <!-- Open Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --black:#0b0b0b;
+      --orange:#ff6a00;
+      --orange2:#ff8a2a;
+      --bg:#f5f6f8;
+      --text:#111827;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --radius:18px;
+      --shadow:0 14px 36px rgba(0,0,0,.14);
+      --focus:0 0 0 4px rgba(255,106,0,.18);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family:'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header{
+      background: var(--black);
+      padding: 26px 16px 40px;
+    }
+    .header-inner{
+      max-width: 960px;
+      margin: 0 auto;
+      display:flex;
+      align-items:center;
+      gap:18px;
+    }
+    .logo img{
+      height: 42px;
+      width:auto;
+      display:block;
+    }
+    .header-title{
+      color:#fff;
+      font-size: 20px;
+      font-weight: 800;
+      line-height:1.2;
+    }
+    .header-subtitle{
+      color:#fff;
+      opacity:.82;
+      margin-top:4px;
+      font-size: 13px;
+      line-height:1.35;
+    }
+
+    /* ===== CONTENT ===== */
+    main{
+      display:flex;
+      justify-content:center;
+      padding: 52px 14px 70px; /* zapas na dół */
+    }
+    .card{
+      width:100%;
+      max-width:520px;
+      background:var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    p{
+      margin:0 0 20px;
+      font-size: 14px;
+      color:#374151;
+      line-height:1.6;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:6px;
+      color:#374151;
+    }
+
+    input, select{
+      width:100%;
+      padding:14px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      font-size:16px;
+      outline:none;
+      background:#fff;
+    }
+    input:focus, select:focus{
+      border-color: rgba(255,106,0,.55);
+      box-shadow: var(--focus);
+    }
+
+    .spacer{ height:16px; }
+
+    /* Consent (ładniej) */
+    .consent{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      margin-top:18px;
+      padding:14px 16px;
+      background:#f9fafb;
+      border:1px solid var(--border);
+      border-radius:14px;
+      font-size:13px;
+      line-height:1.5;
+      color:#374151;
+    }
+    .consent input{
+      margin-top:3px;
+      width:18px;
+      height:18px;
+      accent-color: var(--orange);
+      cursor:pointer;
+    }
+    .consent strong{
+      font-weight:800;
+      color:#111827;
+    }
+
+    /* Buttons */
+    .btn{
+      width:100%;
+      margin-top:18px;
+      padding:16px;
+      border-radius:14px;
+      border:0;
+      cursor:pointer;
+      font-size:16px;
+      font-weight:800;
+      background:linear-gradient(135deg,var(--orange),var(--orange2));
+      color:#fff;
+      box-shadow: 0 12px 26px rgba(255,106,0,.35);
+      transition: transform .08s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(255,106,0,.42);
+      opacity:.98;
+    }
+
+    .success{
+      display:none;
+      margin-top:16px;
+      background:#ecfdf5;
+      border:1px solid #a7f3d0;
+      border-radius:14px;
+      padding:14px;
+      color:#065f46;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    footer{
+      margin-top:18px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* ===== MODAL SMS ===== */
+    .modal{ position:fixed; inset:0; display:none; z-index:999; }
+    .modal.show{ display:block; }
+
+    .modal-backdrop{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-card{
+      position:relative;
+      width: min(520px, calc(100% - 28px));
+      margin: 10vh auto 0;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+
+    .modal-head{
+      padding:18px 18px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .modal-title{
+      font-size:18px;
+      font-weight:800;
+    }
+
+    .modal-sub{
+      margin-top:4px;
+      font-size:13px;
+      color:#374151;
+      opacity:.9;
+      line-height:1.35;
+    }
+
+    .modal-x{
+      appearance:none;
+      border:1px solid var(--border);
+      background:#fff;
+      width:36px;
+      height:36px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:800;
+    }
+
+    .modal-body{ padding:18px; }
+
+    .modal-label{
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:6px;
+      color:#374151;
+    }
+
+    .modal-input{
+      width:100%;
+      padding:14px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      font-size:18px;
+      letter-spacing:.25em;
+      text-align:center;
+      outline:none;
+      background:#fff;
+    }
+    .modal-input:focus{
+      border-color: rgba(255,106,0,.55);
+      box-shadow: var(--focus);
+    }
+
+    .modal-hint{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+    }
+
+    .modal-actions{
+      display:flex;
+      gap:10px;
+      margin-top:16px;
+      flex-wrap:wrap;
+    }
+
+    .btnGhost{
+      flex: 1 1 190px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#111827;
+      box-shadow:none;
+    }
+
+    .btnPrimary{
+      flex: 1 1 190px;
+    }
+
+    .modal-mini{
+      margin-top:12px;
+      font-size:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      background:#f9fafb;
+      border:1px solid var(--border);
+      color:#374151;
+      display:none;
+      line-height:1.35;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <img src="https://bakk.com/wp-content/uploads/2023/03/logo.png.webp" alt="BAKK">
+      </div>
+      <div>
+        <div class="header-title">Oddzwonimy do Ciebie 👋</div>
+        <div class="header-subtitle">Zostaw numer — resztę ogarniemy po naszej stronie.</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h1>Poproś o oddzwonienie</h1>
+      <p>
+        Podaj numer telefonu i wybierz dogodną porę kontaktu.
+        Krótka rozmowa, konkret.
+      </p>
+
+      <form id="callbackForm">
+        <label for="phone">Numer telefonu</label>
+        <input id="phone" type="tel" placeholder="np. 600 700 800" required>
+
+        <div class="spacer"></div>
+
+        <label for="time">Preferowana pora kontaktu</label>
+        <select id="time" required>
+          <option value="" disabled selected>Wybierz…</option>
+          <option value="asap">Jak najszybciej</option>
+          <option value="morning">Dzisiaj (rano)</option>
+          <option value="afternoon">Dzisiaj (po południu)</option>
+          <option value="tomorrow">Jutro</option>
+        </select>
+
+        <label class="consent">
+          <input id="consent" type="checkbox" required>
+          <span>
+            <strong>Zgadzam się na kontakt telefoniczny</strong><br>
+            w celu obsługi tej sprawy.
+          </span>
+        </label>
+
+        <button class="btn" type="submit">📞 Zamów oddzwonienie</button>
+      </form>
+
+      <div id="success" class="success">
+        ✅ Dziękujemy! Numer został potwierdzony — oddzwonimy w wybranym terminie.
+      </div>
+
+      <footer>© 2026 BAKK • Dane przetwarzane wyłącznie w celu kontaktu</footer>
+    </div>
+  </main>
+
+  <!-- MODAL: weryfikacja kodem SMS -->
+  <div id="smsModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="smsTitle">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="smsTitle">Potwierdź numer</div>
+          <div class="modal-sub">
+            Wysłaliśmy SMS z kodem na: <strong id="smsPhonePreview">—</strong>
+          </div>
+        </div>
+        <button type="button" class="modal-x" id="smsClose" aria-label="Zamknij">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label for="smsCode" class="modal-label">Kod z SMS</label>
+        <input id="smsCode" class="modal-input"
+               inputmode="numeric"
+               autocomplete="one-time-code"
+               maxlength="6"
+               placeholder="np. 123456" />
+
+        <div class="modal-hint" id="smsHint">
+          Kod ma 6 cyfr. ( wpisz <strong>kod z wiadomości sms</strong>)
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btnGhost" id="smsResend">Wyślij kod ponownie</button>
+          <button type="button" class="btn btnPrimary btnPrimary" id="smsConfirm">Potwierdź</button>
+        </div>
+
+        <div class="modal-mini" id="smsMiniMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DEMO konfiguracja =====
+    // Na produkcji: backend generuje kod, wysyła SMS i weryfikuje.
+    const DEMO_SMS_CODE = "123456";
+
+    // Elements
+    const form = document.getElementById("callbackForm");
+    const success = document.getElementById("success");
+
+    const smsModal = document.getElementById("smsModal");
+    const smsPhonePreview = document.getElementById("smsPhonePreview");
+    const smsCode = document.getElementById("smsCode");
+    const smsMiniMsg = document.getElementById("smsMiniMsg");
+
+    function normalizePhone(p){
+      return (p || "")
+        .replace(/\s+/g, "")
+        .replace(/[^\d+]/g, "");
+    }
+
+    function openModal(phone){
+      smsPhonePreview.textContent = phone || "—";
+      smsCode.value = "";
+      smsMiniMsg.style.display = "none";
+      smsMiniMsg.textContent = "";
+      smsModal.classList.add("show");
+      smsModal.setAttribute("aria-hidden","false");
+      setTimeout(() => smsCode.focus(), 50);
+    }
+
+    function closeModal(){
+      smsModal.classList.remove("show");
+      smsModal.setAttribute("aria-hidden","true");
+    }
+
+    function showMini(msg){
+      smsMiniMsg.style.display = "block";
+      smsMiniMsg.textContent = msg;
+    }
+
+    // Close: X / backdrop / ESC
+    document.getElementById("smsClose").addEventListener("click", closeModal);
+    smsModal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Escape" && smsModal.classList.contains("show")) closeModal();
+    });
+
+    // Resend (demo)
+    document.getElementById("smsResend").addEventListener("click", () => {
+      showMini("Kod wysłany ponownie (demo).");
+      smsCode.focus();
+    });
+
+    // Submit form -> open modal
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const phoneInput = document.getElementById("phone");
+      const time = document.getElementById("time").value;
+      const consent = document.getElementById("consent").checked;
+
+      const phone = normalizePhone(phoneInput.value);
+
+      // Minimalna walidacja UX
+      if(!phone){ phoneInput.focus(); return; }
+      if(!time){ document.getElementById("time").focus(); return; }
+      if(!consent){ document.getElementById("consent").focus(); return; }
+
+      // Tu normalnie backend wysyła SMS do `phone`
+      openModal(phone);
+    });
+
+    // Confirm code
+    document.getElementById("smsConfirm").addEventListener("click", () => {
+      const code = (smsCode.value || "").trim();
+
+      if(code.length !== 6){
+        showMini("Wpisz 6-cyfrowy kod.");
+        smsCode.focus();
+        return;
+      }
+
+      if(code !== DEMO_SMS_CODE){
+        showMini("Nieprawidłowy kod. Spróbuj ponownie.");
+        smsCode.focus();
+        return;
+      }
+
+      // Success flow
+      closeModal();
+      form.style.display = "none";
+      success.style.display = "block";
+    });
+
+    // Enter in code input = confirm
+    smsCode.addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){
+        e.preventDefault();
+        document.getElementById("smsConfirm").click();
+      }
+    });
+  </script>
+</body>
+</html>
